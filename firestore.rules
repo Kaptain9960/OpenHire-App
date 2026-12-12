@@ -1,0 +1,337 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 80 &&
+             data.email is string && data.email.size() <= 120 &&
+             data.emailVerified is bool &&
+             (!('headline' in data) || (data.headline is string && data.headline.size() <= 120)) &&
+             (!('country' in data) || (data.country is string && data.country.size() <= 60)) &&
+             (!('city' in data) || (data.city is string && data.city.size() <= 60)) &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 1000)) &&
+             (!('skills' in data) || (data.skills is list && data.skills.size() <= 20 && (data.skills.size() == 0 || data.skills[0] is string))) &&
+             (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 500)) &&
+             (!('avatarBase64' in data) || (data.avatarBase64 is string && data.avatarBase64.size() <= 150000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWorkExperience(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.jobTitle is string && data.jobTitle.size() >= 1 && data.jobTitle.size() <= 100 &&
+             data.company is string && data.company.size() >= 1 && data.company.size() <= 100 &&
+             data.country is string && data.country.size() >= 1 && data.country.size() <= 60 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 50 &&
+             data.startDate is string && data.startDate.size() >= 1 && data.startDate.size() <= 30 &&
+             (!('endDate' in data) || (data.endDate is string && data.endDate.size() <= 30)) &&
+             data.currentlyWorking is bool &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 1000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidResumeDocument(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 150 &&
+             data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 100 &&
+             data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 10485760 &&
+             (!('summaryText' in data) || (data.summaryText is string && data.summaryText.size() <= 2000)) &&
+             (!('contentBase64' in data) || (data.contentBase64 is string && data.contentBase64.size() <= 500000)) &&
+             (!('localUri' in data) || (data.localUri is string && data.localUri.size() <= 500)) &&
+             data.primaryResume is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidProfilePhoto(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.photoType is string && data.photoType in ['PROFILE', 'CREDENTIAL', 'PORTFOLIO'] &&
+             data.imageBase64 is string && data.imageBase64.size() >= 1 && data.imageBase64.size() <= 200000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidJobApplication(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.jobId is string && data.jobId.size() >= 1 && data.jobId.size() <= 128 &&
+             data.jobTitle is string && data.jobTitle.size() >= 1 && data.jobTitle.size() <= 150 &&
+             data.company is string && data.company.size() >= 1 && data.company.size() <= 120 &&
+             data.country is string && data.country.size() >= 1 && data.country.size() <= 80 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             (!('resumeId' in data) || (data.resumeId is string && data.resumeId.size() <= 128)) &&
+             (!('resumeFileName' in data) || (data.resumeFileName is string && data.resumeFileName.size() <= 150)) &&
+             (!('coverNote' in data) || (data.coverNote is string && data.coverNote.size() <= 1500)) &&
+             (!('externalApplyUrl' in data) || (data.externalApplyUrl is string && data.externalApplyUrl.size() <= 500)) &&
+             data.feeAmount is int && data.feeAmount == 0 &&
+             data.status is string && data.status in ['SUBMITTED', 'UNDER_REVIEW', 'SHORTLISTED', 'WITHDRAWN'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSavedJob(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.jobId is string && data.jobId.size() >= 1 && data.jobId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 150 &&
+             data.company is string && data.company.size() >= 1 && data.company.size() <= 120 &&
+             data.country is string && data.country.size() >= 1 && data.country.size() <= 80 &&
+             data.location is string && data.location.size() >= 1 && data.location.size() <= 120 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.jobType is string && data.jobType.size() >= 1 && data.jobType.size() <= 40 &&
+             (!('salaryText' in data) || (data.salaryText is string && data.salaryText.size() <= 100)) &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 3000)) &&
+             (!('applyUrl' in data) || (data.applyUrl is string && data.applyUrl.size() <= 500)) &&
+             data.source is string && data.source.size() >= 1 && data.source.size() <= 60 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCommunityJob(data) {
+      return data.posterId is string && data.posterId.size() >= 1 && data.posterId.size() <= 128 &&
+             data.posterName is string && data.posterName.size() >= 1 && data.posterName.size() <= 80 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 150 &&
+             data.company is string && data.company.size() >= 1 && data.company.size() <= 120 &&
+             data.country is string && data.country.size() >= 1 && data.country.size() <= 80 &&
+             data.location is string && data.location.size() >= 1 && data.location.size() <= 120 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.jobType is string && data.jobType.size() >= 1 && data.jobType.size() <= 40 &&
+             (!('salaryText' in data) || (data.salaryText is string && data.salaryText.size() <= 100)) &&
+             data.description is string && data.description.size() >= 10 && data.description.size() <= 4000 &&
+             (!('applyUrl' in data) || (data.applyUrl is string && data.applyUrl.size() <= 500)) &&
+             data.feeAmount is int && data.feeAmount == 0 &&
+             data.status is string && data.status in ['OPEN', 'CLOSED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSyncedJob(data) {
+      return data.publisherId is string && data.publisherId == request.auth.uid &&
+             data.jobId is string && data.jobId.size() >= 1 && data.jobId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 150 &&
+             data.company is string && data.company.size() >= 1 && data.company.size() <= 120 &&
+             data.country is string && data.country.size() >= 1 && data.country.size() <= 80 &&
+             data.location is string && data.location.size() >= 1 && data.location.size() <= 120 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.jobType is string && data.jobType.size() >= 1 && data.jobType.size() <= 40 &&
+             (!('salaryText' in data) || (data.salaryText is string && data.salaryText.size() <= 100)) &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 4000 &&
+             (!('applyUrl' in data) || (data.applyUrl is string && data.applyUrl.size() <= 500)) &&
+             data.source is string && data.source.size() >= 1 && data.source.size() <= 60 &&
+             (!('postedDateLabel' in data) || (data.postedDateLabel is string && data.postedDateLabel.size() <= 40)) &&
+             data.feeAmount is int && data.feeAmount == 0 &&
+             data.status is string && data.status == 'OPEN' &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'email', 'emailVerified', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'email', 'emailVerified', 'headline', 'country', 'city', 'phone', 'bio', 'skills', 'avatarUrl', 'avatarBase64', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'email', 'emailVerified', 'headline', 'country', 'city', 'phone', 'bio', 'skills', 'avatarUrl', 'avatarBase64', 'updatedAt']);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /experiences/{experienceId} {
+        allow get: if isValidId(userId) && isValidId(experienceId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(experienceId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'jobTitle', 'company', 'country', 'category', 'startDate', 'currentlyWorking', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'jobTitle', 'company', 'country', 'category', 'startDate', 'endDate', 'currentlyWorking', 'description', 'createdAt', 'updatedAt']) &&
+                         isValidWorkExperience(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(experienceId) &&
+                         isOwner(userId) &&
+                         isValidWorkExperience(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['jobTitle', 'company', 'country', 'category', 'startDate', 'endDate', 'currentlyWorking', 'description', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && isValidId(experienceId) && isOwner(userId);
+      }
+
+      match /resumes/{resumeId} {
+        allow get: if isValidId(userId) && isValidId(resumeId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(resumeId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'fileName', 'mimeType', 'sizeBytes', 'primaryResume', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'fileName', 'mimeType', 'sizeBytes', 'summaryText', 'contentBase64', 'localUri', 'primaryResume', 'createdAt', 'updatedAt']) &&
+                         isValidResumeDocument(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(resumeId) &&
+                         isOwner(userId) &&
+                         isValidResumeDocument(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['fileName', 'mimeType', 'sizeBytes', 'summaryText', 'contentBase64', 'localUri', 'primaryResume', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && isValidId(resumeId) && isOwner(userId);
+      }
+
+      match /photos/{photoId} {
+        allow get: if isValidId(userId) && isValidId(photoId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(photoId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'photoType', 'imageBase64', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'photoType', 'imageBase64', 'createdAt', 'updatedAt']) &&
+                         isValidProfilePhoto(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(photoId) &&
+                         isOwner(userId) &&
+                         isValidProfilePhoto(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'photoType', 'imageBase64', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && isValidId(photoId) && isOwner(userId);
+      }
+
+      match /applications/{applicationId} {
+        allow get: if isValidId(userId) && isValidId(applicationId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(applicationId) &&
+                         isOwner(userId) &&
+                         incoming().status == 'SUBMITTED' &&
+                         incoming().keys().hasAll(['userId', 'jobId', 'jobTitle', 'company', 'country', 'category', 'feeAmount', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'jobId', 'jobTitle', 'company', 'country', 'category', 'resumeId', 'resumeFileName', 'coverNote', 'externalApplyUrl', 'feeAmount', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidJobApplication(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(applicationId) &&
+                         isOwner(userId) &&
+                         existing().status != 'WITHDRAWN' &&
+                         isValidJobApplication(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().jobId == existing().jobId &&
+                         incoming().feeAmount == existing().feeAmount &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'coverNote', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && isValidId(applicationId) && isOwner(userId);
+      }
+
+      match /saved_jobs/{savedJobId} {
+        allow get: if isValidId(userId) && isValidId(savedJobId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(savedJobId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'jobId', 'title', 'company', 'country', 'location', 'category', 'jobType', 'source', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'jobId', 'title', 'company', 'country', 'location', 'category', 'jobType', 'salaryText', 'description', 'applyUrl', 'source', 'createdAt', 'updatedAt']) &&
+                         isValidSavedJob(incoming());
+
+        allow update: if false;
+
+        allow delete: if isValidId(userId) && isValidId(savedJobId) && isOwner(userId);
+      }
+    }
+
+    match /community_jobs/{jobId} {
+      allow get: if isSignedIn() && isValidId(jobId) && existing().status == 'OPEN';
+      allow list: if isSignedIn() && existing().status == 'OPEN';
+
+      allow create: if isSignedIn() &&
+                       isValidId(jobId) &&
+                       incoming().posterId == request.auth.uid &&
+                       incoming().status == 'OPEN' &&
+                       incoming().keys().hasAll(['posterId', 'posterName', 'title', 'company', 'country', 'location', 'category', 'jobType', 'description', 'feeAmount', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['posterId', 'posterName', 'title', 'company', 'country', 'location', 'category', 'jobType', 'salaryText', 'description', 'applyUrl', 'feeAmount', 'status', 'createdAt', 'updatedAt']) &&
+                       isValidCommunityJob(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(jobId) &&
+                       existing().posterId == request.auth.uid &&
+                       existing().status != 'CLOSED' &&
+                       isValidCommunityJob(incoming()) &&
+                       incoming().posterId == request.auth.uid &&
+                       incoming().posterId == existing().posterId &&
+                       incoming().feeAmount == existing().feeAmount &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'company', 'country', 'location', 'category', 'jobType', 'salaryText', 'description', 'applyUrl', 'status', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(jobId) && existing().posterId == request.auth.uid;
+    }
+
+    match /synced_jobs/{jobId} {
+      allow get: if isSignedIn() && isValidId(jobId) && existing().status == 'OPEN';
+      allow list: if isSignedIn() && existing().status == 'OPEN';
+
+      allow create: if isSignedIn() &&
+                       isValidId(jobId) &&
+                       incoming().publisherId == request.auth.uid &&
+                       incoming().status == 'OPEN' &&
+                       incoming().keys().hasAll(['publisherId', 'jobId', 'title', 'company', 'country', 'location', 'category', 'jobType', 'description', 'source', 'feeAmount', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['publisherId', 'jobId', 'title', 'company', 'country', 'location', 'category', 'jobType', 'salaryText', 'description', 'applyUrl', 'source', 'postedDateLabel', 'feeAmount', 'status', 'createdAt', 'updatedAt']) &&
+                       isValidSyncedJob(incoming());
+
+      allow update, delete: if false;
+    }
+  }
+}

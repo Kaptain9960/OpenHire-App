@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">OpenHire</string>
+    <string name="tagline_free_global">100% Free Global Vacancies • Zero Fees Forever</string>
+    <string name="auth_title">Global Careers, Open to All</string>
+    <string name="auth_subtitle">Search verified vacancies across Nigeria, the United States, and every corner of the world in Tech, Agriculture, Education, and more.</string>
+    <string name="auth_google_button">Continue with Google</string>
+    <string name="auth_verified_badge">Google-Verified Free Account</string>
+    <string name="auth_free_promise">No application fees. Upload your resume, photos, and experience once, then apply worldwide.</string>
+    <string name="nav_discover">Explore</string>
+    <string name="nav_saved">Saved</string>
+    <string name="nav_applications">Applied</string>
+    <string name="nav_career_ai">Career AI</string>
+    <string name="nav_profile">Profile</string>
+    <string name="search_hint">Search roles, skills, or companies...</string>
+    <string name="post_job_cta">Post Free Job</string>
+    <string name="apply_free_cta">Apply for Free ($0)</string>
+    <string name="already_applied">Applied ($0 Fee)</string>
+    <string name="sign_out">Sign Out</string>
+</resources>

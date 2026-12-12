@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated candidate profile with Google verification status and optional uploaded avatar.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the profile owner." },
+        "fullName": { "type": "string", "description": "Display name of the candidate." },
+        "email": { "type": "string", "description": "Google account email address." },
+        "emailVerified": { "type": "boolean", "description": "Whether the Google email is verified." },
+        "headline": { "type": "string", "description": "Professional headline." },
+        "country": { "type": "string", "description": "Candidate country." },
+        "city": { "type": "string", "description": "Candidate city." },
+        "phone": { "type": "string", "description": "Contact phone number." },
+        "bio": { "type": "string", "description": "Short career summary." },
+        "skills": { "type": "array", "description": "Up to 20 candidate skills." },
+        "avatarUrl": { "type": "string", "description": "Google account photo URL." },
+        "avatarBase64": { "type": "string", "description": "Uploaded compressed profile photo as base64 JPEG." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last update (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "fullName", "email", "emailVerified", "createdAt", "updatedAt"]
+    },
+    "WorkExperience": {
+      "title": "WorkExperience",
+      "description": "Candidate work experience record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "jobTitle": { "type": "string", "description": "Role or job title." },
+        "company": { "type": "string", "description": "Employer or organization name." },
+        "country": { "type": "string", "description": "Country where the role was held." },
+        "category": { "type": "string", "description": "Industry category." },
+        "startDate": { "type": "string", "description": "Start date label." },
+        "endDate": { "type": "string", "description": "End date label." },
+        "currentlyWorking": { "type": "boolean", "description": "True if currently in this role." },
+        "description": { "type": "string", "description": "Role responsibilities and achievements." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "jobTitle", "company", "country", "category", "startDate", "currentlyWorking", "createdAt", "updatedAt"]
+    },
+    "ResumeDocument": {
+      "title": "ResumeDocument",
+      "description": "Candidate uploaded resume metadata and optional base64 payload for cloud sync.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "fileName": { "type": "string", "description": "Original resume filename." },
+        "mimeType": { "type": "string", "description": "MIME type of the uploaded resume." },
+        "sizeBytes": { "type": "integer", "description": "File size in bytes." },
+        "summaryText": { "type": "string", "description": "Optional summary or extracted highlights." },
+        "contentBase64": { "type": "string", "description": "Base64 file bytes for files up to 350KB." },
+        "localUri": { "type": "string", "description": "Device URI reference." },
+        "primaryResume": { "type": "boolean", "description": "Whether this is the default resume." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "fileName", "mimeType", "sizeBytes", "primaryResume", "createdAt", "updatedAt"]
+    },
+    "ProfilePhoto": {
+      "title": "ProfilePhoto",
+      "description": "Candidate uploaded picture (profile portrait, credential, or portfolio image).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "title": { "type": "string", "description": "Caption or document title." },
+        "photoType": { "type": "string", "enum": ["PROFILE", "CREDENTIAL", "PORTFOLIO"], "description": "Category of uploaded picture." },
+        "imageBase64": { "type": "string", "description": "Compressed JPEG base64 payload." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "title", "photoType", "imageBase64", "createdAt", "updatedAt"]
+    },
+    "JobApplication": {
+      "title": "JobApplication",
+      "description": "Free job application submitted by a candidate ($0 fee enforced).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Applicant UID." },
+        "jobId": { "type": "string", "description": "Target job identifier." },
+        "jobTitle": { "type": "string", "description": "Job title." },
+        "company": { "type": "string", "description": "Company or organization name." },
+        "country": { "type": "string", "description": "Job country." },
+        "category": { "type": "string", "description": "Job category." },
+        "resumeId": { "type": "string", "description": "Attached resume document ID." },
+        "resumeFileName": { "type": "string", "description": "Attached resume filename." },
+        "coverNote": { "type": "string", "description": "Applicant cover note." },
+        "externalApplyUrl": { "type": "string", "description": "Employer portal URL if applicable." },
+        "feeAmount": { "type": "integer", "description": "Always 0 because platform is free for all." },
+        "status": { "type": "string", "enum": ["SUBMITTED", "UNDER_REVIEW", "SHORTLISTED", "WITHDRAWN"], "description": "Application status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on submission." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "jobId", "jobTitle", "company", "country", "category", "feeAmount", "status", "createdAt", "updatedAt"]
+    },
+    "SavedJob": {
+      "title": "SavedJob",
+      "description": "Bookmarked job vacancy saved by a candidate.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "jobId": { "type": "string", "description": "Unique job identifier." },
+        "title": { "type": "string", "description": "Job title." },
+        "company": { "type": "string", "description": "Company name." },
+        "country": { "type": "string", "description": "Country." },
+        "location": { "type": "string", "description": "Location label." },
+        "category": { "type": "string", "description": "Job category." },
+        "jobType": { "type": "string", "description": "Employment type." },
+        "salaryText": { "type": "string", "description": "Compensation label." },
+        "description": { "type": "string", "description": "Job description." },
+        "applyUrl": { "type": "string", "description": "External application URL." },
+        "source": { "type": "string", "description": "Source feed or community." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on save." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "jobId", "title", "company", "country", "location", "category", "jobType", "source", "createdAt", "updatedAt"]
+    },
+    "CommunityJob": {
+      "title": "CommunityJob",
+      "description": "Free-to-apply global vacancy posted directly on OpenHire.",
+      "type": "object",
+      "properties": {
+        "posterId": { "type": "string", "description": "UID of the posting user." },
+        "posterName": { "type": "string", "description": "Display name of the poster." },
+        "title": { "type": "string", "description": "Vacancy title." },
+        "company": { "type": "string", "description": "Organization or farm/school/tech company name." },
+        "country": { "type": "string", "description": "Target country (e.g., Nigeria, United States, Global)." },
+        "location": { "type": "string", "description": "City or Remote." },
+        "category": { "type": "string", "description": "Job category (Tech, Agriculture, Education, Healthcare, Finance, Engineering, Operations)." },
+        "jobType": { "type": "string", "description": "Full-time, Part-time, Contract, Remote, Internship." },
+        "salaryText": { "type": "string", "description": "Salary or stipend range." },
+        "description": { "type": "string", "description": "Full vacancy description and requirements." },
+        "applyUrl": { "type": "string", "description": "Optional external link." },
+        "feeAmount": { "type": "integer", "description": "Always 0." },
+        "status": { "type": "string", "enum": ["OPEN", "CLOSED"], "description": "Vacancy status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["posterId", "posterName", "title", "company", "country", "location", "category", "jobType", "description", "feeAmount", "status", "createdAt", "updatedAt"]
+    },
+    "SyncedJob": {
+      "title": "SyncedJob",
+      "description": "Automatically retrieved and published global vacancy from external job boards ($0 apply fee).",
+      "type": "object",
+      "properties": {
+        "publisherId": { "type": "string", "description": "UID of the session that auto-published this retrieved vacancy." },
+        "jobId": { "type": "string", "description": "Deterministic external vacancy identifier." },
+        "title": { "type": "string", "description": "Vacancy title." },
+        "company": { "type": "string", "description": "Employer name." },
+        "country": { "type": "string", "description": "Normalized country." },
+        "location": { "type": "string", "description": "City, region, or Remote." },
+        "category": { "type": "string", "description": "Normalized category." },
+        "jobType": { "type": "string", "description": "Employment type." },
+        "salaryText": { "type": "string", "description": "Compensation info." },
+        "description": { "type": "string", "description": "Sanitized job description." },
+        "applyUrl": { "type": "string", "description": "Original employer application URL." },
+        "source": { "type": "string", "description": "Origin job board name." },
+        "postedDateLabel": { "type": "string", "description": "Published date label." },
+        "feeAmount": { "type": "integer", "description": "Always 0." },
+        "status": { "type": "string", "enum": ["OPEN"], "description": "Vacancy status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when auto-published." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." }
+      },
+      "required": ["publisherId", "jobId", "title", "company", "country", "location", "category", "jobType", "description", "source", "feeAmount", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only candidate profile document."
+    },
+    "/users/{userId}/experiences/{experienceId}": {
+      "schema": { "$ref": "#/entities/WorkExperience" },
+      "description": "Owner-only candidate work experience entries."
+    },
+    "/users/{userId}/resumes/{resumeId}": {
+      "schema": { "$ref": "#/entities/ResumeDocument" },
+      "description": "Owner-only candidate resume uploads."
+    },
+    "/users/{userId}/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/ProfilePhoto" },
+      "description": "Owner-only candidate pictures and credentials."
+    },
+    "/users/{userId}/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/JobApplication" },
+      "description": "Owner-only free job applications."
+    },
+    "/users/{userId}/saved_jobs/{savedJobId}": {
+      "schema": { "$ref": "#/entities/SavedJob" },
+      "description": "Owner-only saved job vacancies."
+    },
+    "/community_jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/CommunityJob" },
+      "description": "Shared free global job board vacancies posted by authenticated users."
+    },
+    "/synced_jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/SyncedJob" },
+      "description": "Automatically retrieved and published global job board vacancies."
+    }
+  }
+}
